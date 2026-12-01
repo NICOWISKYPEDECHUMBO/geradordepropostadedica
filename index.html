@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gerador de Propostas - Dedica Saúde</title>
+<style>
+:root{--bg:#eef0f3;--painel:#fff;--tx:#1d2433;--mut:#5d6577;--ln:#d6dae2;--az:#1f3360;--vd:#2f6b5c;--er:#a3352b}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--tx);font:14px/1.45 "Segoe UI",Roboto,Arial,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--az);color:#fff;padding:10px 18px}
+.top h1{margin:0;font:600 17px/1.2 Georgia,"Times New Roman",serif}
+.top .acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{border:1px solid transparent;border-radius:4px;padding:8px 14px;cursor:pointer;font-weight:600;background:#fff;color:var(--az)}
+.btn.pri{background:var(--vd);color:#fff}
+.btn.lin{background:transparent;color:#fff;border-color:rgba(255,255,255,.5)}
+.btn.sec{background:#fff;color:var(--az);border-color:var(--ln)}
+.btn.dan{background:var(--er);color:#fff}
+.msg{font-size:12px;color:#ffd9d4;min-height:1em}
+.wrap{display:flex;height:calc(100% - 54px)}
+.painel{width:410px;flex:none;overflow-y:auto;background:var(--painel);border-right:1px solid var(--ln);padding:14px 16px 40px}
+.painel h2{font:600 12px/1 "Segoe UI",Arial,sans-serif;color:var(--vd);margin:18px 0 8px;padding-bottom:6px;border-bottom:1px solid var(--ln)}
+.painel h2:first-child{margin-top:0}
+.f{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mut);margin-bottom:8px}
+.f input,.f select,.f textarea,.ex input[type=text]{border:1px solid var(--ln);border-radius:4px;padding:7px 8px;background:#fafbfc;width:100%;color:var(--tx);font-size:14px}
+.f textarea{min-height:56px;resize:vertical}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tipo{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--az);border-radius:4px;overflow:hidden;margin-bottom:10px}
+.tipo label{text-align:center;padding:8px;cursor:pointer;font-weight:600;color:var(--az)}
+.tipo input{display:none}
+.tipo label:has(input:checked){background:var(--az);color:#fff}
+.ex{display:grid;grid-template-columns:20px 1fr 62px;gap:6px;align-items:center;padding:5px 0;border-bottom:1px dashed #e4e7ec;font-size:13px}
+.ex small{display:block;color:var(--mut);font-size:11px}
+.ex input[type=text]{padding:4px 6px;text-align:center}
+.ex input[type=text]:disabled{opacity:.35}
+.resumo{background:#f3f6f4;border:1px solid #cfe0d8;border-radius:4px;padding:10px 12px;font-size:13px}
+.resumo div{display:flex;justify-content:space-between;gap:8px}
+.resumo b{color:var(--az)}
+.hint{font-size:11px;color:var(--mut)}
+.previa{flex:1;min-width:0;overflow:auto;padding:22px}
+.folha{width:794px;min-height:1123px;margin:0 auto;background:#fff;box-shadow:0 1px 8px rgba(0,0,0,.15);padding:56px 60px}
+/* documento */
+.doc{font:12.5px/1.5 Arial,Helvetica,sans-serif;color:#1d2433;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.d-hd{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #1f3360;padding-bottom:12px}
+.marca b{display:block;font:700 26px/1 Georgia,"Times New Roman",serif;color:#1f3360}
+.marca span{font-size:11px;color:#2f6b5c;letter-spacing:.02em}
+.marca img{max-height:58px;max-width:240px;display:block}
+.d-meta{text-align:right;font-size:11.5px;color:#5d6577}
+.d-meta b{color:#1d2433}
+.d-tit{font:600 21px/1.25 Georgia,"Times New Roman",serif;color:#1f3360;margin:20px 0 12px}
+.d-sec{font:700 12.5px/1.3 Arial,sans-serif;color:#1f3360;margin:20px 0 8px;padding-bottom:4px;border-bottom:1px solid #d6dae2}
+.tb{width:100%;border-collapse:collapse;font-size:12px}
+.tb td,.tb th{border:1px solid #d6dae2;padding:6px 9px;text-align:left;vertical-align:top}
+.tb th{background:#f1f3f7;font-weight:700;color:#1f3360}
+.tb .r{text-align:right;white-space:nowrap}
+.tb tr.tot td{background:#1f3360;color:#fff;font-weight:700}
+.tb tr.sub td{background:#f6f8f7;font-weight:700}
+.cli td:first-child{width:150px;color:#5d6577}
+.doc p{margin:0 0 8px}
+.doc ol,.doc ul{margin:0 0 8px;padding-left:20px}
+.doc li{margin-bottom:5px}
+.cron li b{color:#1f3360}
+.ass{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:40px;font-size:12px}
+.ass .ln{border-top:1px solid #1d2433;padding-top:5px;margin-top:44px}
+.d-ft{margin-top:30px;border-top:1px solid #d6dae2;padding-top:8px;font-size:10.5px;color:#5d6577;text-align:center}
+.vazio{color:#a0a6b3}
+.bloco{break-inside:avoid}
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(15,20,35,.55);display:flex;align-items:flex-start;justify-content:center;padding:30px 14px;overflow-y:auto;z-index:20}
+.modal[hidden]{display:none}
+.mbox{background:#fff;border-radius:6px;width:min(860px,100%);padding:18px 20px}
+.mbox h3{margin:0 0 4px;font:600 18px Georgia,serif;color:var(--az)}
+.mbox h4{margin:16px 0 8px;font-size:13px;color:var(--vd);border-bottom:1px solid var(--ln);padding-bottom:5px}
+.mbox textarea{min-height:110px}
+.mbox .f textarea.alto{min-height:200px}
+.mrod{display:flex;justify-content:space-between;gap:8px;margin-top:16px;flex-wrap:wrap}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.cbox{background:#fff;border-radius:6px;width:min(420px,100%);padding:18px 20px;margin-top:12vh}
+.cbox p{margin:0 0 14px}
+@media (max-width:900px){.wrap{flex-direction:column;height:auto}.painel{width:100%;border-right:0}.previa{padding:10px}.folha{transform-origin:0 0}}
+@page{size:A4;margin:14mm 15mm 16mm}
+@media print{
+  body{background:#fff}
+  .top,.painel,.modal{display:none!important}
+  .wrap{display:block;height:auto}
+  .previa{padding:0;overflow:visible}
+  .folha{width:auto;min-height:0;box-shadow:none;padding:0;margin:0}
+  .vazio{color:#1d2433}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Gerador de Propostas - Dedica Saúde</h1>
+  <div class="acts">
+    <span class="msg" id="msg" role="status"></span>
+    <button class="btn lin" type="button" id="bNova">Nova proposta</button>
+    <button class="btn sec" type="button" id="bEditar">Editar proposta</button>
+    <button class="btn pri" type="button" id="bPdf">Gerar PDF</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <form class="painel" id="f" autocomplete="off" onsubmit="return false">
+    <h2>Tipo de proposta</h2>
+    <div class="tipo">
+      <label><input type="radio" name="tipo" value="anual" data-k="tipo">Contrato anual</label>
+      <label><input type="radio" name="tipo" value="avulso" data-k="tipo">Contrato avulso</label>
+    </div>
+
+    <h2>Proposta</h2>
+    <div class="g2">
+      <label class="f">Nº da proposta<input type="text" data-k="numero" placeholder="0000"></label>
+      <label class="f">Data<input type="date" data-k="data"></label>
+    </div>
+    <label class="f">Validade (dias)<input type="text" data-k="validade" inputmode="numeric"></label>
+
+    <h2>Cliente</h2>
+    <label class="f">Empresa<input type="text" data-k="empresa" placeholder="Razão social ou nome fantasia"></label>
+    <div class="g2">
+      <label class="f">CNPJ<input type="text" data-k="cnpj" placeholder="00.000.000/0000-00"></label>
+      <label class="f">A/C (responsável)<input type="text" data-k="responsavel"></label>
+    </div>
+    <label class="f">Telefone / e-mail do cliente<input type="text" data-k="contato"></label>
+    <div class="g2">
+      <label class="f">Quantidade de vidas<input type="text" data-k="vidas" inputmode="numeric" placeholder="Ex.: 12"></label>
+      <label class="f" id="fAsos">ASOs periódicos<input type="text" data-k="asos" inputmode="numeric" placeholder="= vidas"></label>
+    </div>
+
+    <h2>Outras avaliações e serviços</h2>
+    <div class="hint" style="margin-bottom:6px">Marque o que entra na proposta e ajuste a quantidade.</div>
+    <div id="extras"></div>
+
+    <h2>Observações (opcional)</h2>
+    <label class="f"><textarea data-k="obs" placeholder="Aparece na proposta, abaixo do investimento"></textarea></label>
+
+    <h2>Consultor(a)</h2>
+    <label class="f">Nome<input type="text" data-k="consultor"></label>
+    <div class="g2">
+      <label class="f">Telefone<input type="text" data-k="ctel"></label>
+      <label class="f">E-mail<input type="text" data-k="cmail"></label>
+    </div>
+
+    <h2>Resumo</h2>
+    <div class="resumo" id="resumo"></div>
+  </form>
+
+  <section class="previa"><div class="folha"><div class="doc" id="doc"></div></div></section>
+</div>
+
+<div class="modal" id="modal" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mTit">
+  <h3 id="mTit">Editar proposta</h3>
+  <div class="hint" id="mSub"></div>
+  <h4>Textos</h4>
+  <label class="f">Título<input type="text" id="eTitulo"></label>
+  <label class="f">Introdução<textarea id="eIntro" style="min-height:50px"></textarea></label>
+  <label class="f">Serviços incluídos (um por linha)<textarea id="eServ" class="alto"></textarea></label>
+  <label class="f">Cronograma de atendimento (uma etapa por linha, no formato TÍTULO: texto)<textarea id="eCron" class="alto"></textarea></label>
+  <label class="f">Condições (uma por linha)<textarea id="eCond" class="alto"></textarea></label>
+  <h4>Valores (deixe em branco para usar a tabela)</h4>
+  <div class="g3">
+    <label class="f" id="lVv">Valor por vida (R$)<input type="text" id="eVv" inputmode="decimal"></label>
+    <label class="f" id="lBase">Valor do pacote SST (R$)<input type="text" id="eBase" inputmode="decimal"></label>
+    <label class="f">Total (substitui o cálculo)<input type="text" id="eTot" inputmode="decimal"></label>
+    <label class="f">Entrada / sinal (%)<input type="text" id="ePct" inputmode="decimal"></label>
+    <label class="f" id="lParc">Nº de parcelas do restante<input type="text" id="eParc" inputmode="numeric"></label>
+  </div>
+  <div class="hint">Os preços dos serviços adicionais também podem ser trocados aqui:</div>
+  <div id="ePrecos" class="g3" style="margin-top:8px"></div>
+  <h4>Dados da Dedica no documento</h4>
+  <div class="g2">
+    <label class="f">Nome<input type="text" id="eEmpNome"></label>
+    <label class="f">Razão social<input type="text" id="eEmpRazao"></label>
+    <label class="f">CNPJ<input type="text" id="eEmpCnpj"></label>
+    <label class="f">Telefone<input type="text" id="eEmpTel"></label>
+    <label class="f">Endereço<input type="text" id="eEmpEnd"></label>
+    <label class="f">Site<input type="text" id="eEmpSite"></label>
+  </div>
+  <label class="f">Logo (imagem, opcional)<input type="file" id="eLogo" accept="image/*"></label>
+  <div class="mrod">
+    <button class="btn sec" type="button" id="mPadrao">Restaurar textos e valores padrão</button>
+    <div style="display:flex;gap:8px">
+      <button class="btn sec" type="button" id="mCancelar">Cancelar</button>
+      <button class="btn pri" type="button" id="mAplicar">Aplicar</button>
+    </div>
+  </div>
+</div></div>
+
+<div class="modal" id="conf" hidden><div class="cbox" role="alertdialog" aria-modal="true">
+  <p id="confTx"></p>
+  <div style="display:flex;justify-content:flex-end;gap:8px">
+    <button class="btn sec" type="button" id="confNao">Cancelar</button>
+    <button class="btn dan" type="button" id="confSim">Confirmar</button>
+  </div>
+</div></div>
+
+<script>
+(function(){
+"use strict";
+/* ===================== TABELA DE VALORES 2026 ===================== */
+// ANUAL 2026: valor da vida por faixa (a partir de N vidas)
+var FAIXAS_ANUAL=[[1,40],[3,28],[4,22],[10,20],[20,19],[30,18],[40,17],[50,15]];
+// CONTRATO AVULSO 2026 - Cliente novo avulso (1 a 10 vidas); acima de 10: + R$ 100,00 por funcionário
+var AVULSO_BASE=[0,800,900,950,980,1000,1500,1750,1750,1800,1800];
+var AVULSO_ACIMA=100;
+// Outras avaliações e serviços (coluna VALOR; a coluna CUSTO nunca entra na proposta)
+var EXTRAS=[
+ {id:'calor',nome:'Avaliação de calor',preco:340,un:'un'},
+ {id:'ruido',nome:'Avaliação de ruído',preco:345,un:'un'},
+ {id:'vibra',nome:'Avaliação de vibração (ambas)',preco:580,un:'un'},
+ {id:'poeira',nome:'Avaliação de poeira respirável',preco:450,un:'un'},
+ {id:'lumin',nome:'Avaliação de luminosidade',preco:150,un:'ponto'},
+ {id:'silica',nome:'Avaliação de poeira com sílica',preco:550,un:'un'},
+ {id:'cat',nome:'CAT - Comunicação de Acidente de Trabalho',preco:100,un:'un'},
+ {id:'epi',nome:'Ficha de EPI',preco:2,un:'vida'},
+ {id:'acetona',nome:'Avaliação de acetona',preco:300,un:'un'},
+ {id:'propil',nome:'Avaliação química de propilenoglicol',preco:410,un:'un'},
+ {id:'solvente',nome:'Avaliação química - varredura de solvente',preco:610,un:'un'},
+ {id:'aet',nome:'AET - NR 17 (até 10 funcionários)',preco:1200,un:'un'},
+ {id:'pericia',nome:'Acompanhamento da diligência pericial e emissão de quesitos de defesa',preco:3000,un:'un'},
+ {id:'impug',nome:'Impugnação de laudo pericial',preco:3000,un:'un'},
+ {id:'psico',nome:'Levantamento dos riscos psicossociais',preco:500,un:'psico',adic:25},
+ {id:'ead',nome:'Treinamentos EAD',preco:150,un:'aluno'}
+];
+var UN_TX={un:'unid.',ponto:'pontos',vida:'vidas',aluno:'alunos',psico:''};
+
+/* ===================== TEXTOS (aba DESCRIÇÕES) ===================== */
+var INTRO='Serviços de consultoria e assessoria na área de Saúde e Segurança do Trabalho, envolvendo as seguintes atividades:';
+var SERV_PGR='Elaboração do PGR - Programa de Gerenciamento de Risco: avaliações qualitativas e desenvolvimento do PGR, de acordo com a Norma Regulamentadora 01 (NR-01);';
+var SERV_PCMSO='Elaboração do PCMSO - Programa de Controle Médico de Saúde Ocupacional: avaliações qualitativas e desenvolvimento do PCMSO, de acordo com a Norma Regulamentadora 07 (NR-07);';
+var SERV_LTCAT='Elaboração do LTCAT - Laudo Técnico de Condições Ambientais de Trabalho: avaliações qualitativas e desenvolvimento, de acordo com o Decreto 3048/99 do INSS;';
+var C_VISTORIA='VISTORIA TÉCNICA: Agendaremos data e horário para que o nosso Técnico de Segurança do Trabalho possa realizar uma vistoria técnica, que consiste na coleta de dados necessários para a elaboração dos Laudos de SST. Durante esta vistoria, ele realizará o check list e demais anotações referentes ao ambiente de trabalho dos colaboradores. No dia da visita técnica, é necessário que quem for acompanhar saiba o processo de trabalho de todas as funções, pelo menos para orientar a quem procurar ou direcionar a visita.';
+var C_LAUDOS='EMISSÃO DOS LAUDOS: Após a conclusão das etapas anteriores, em média até 30 dias úteis, enviaremos para a empresa, em arquivo PDF, os seguintes documentos: PGR, LTCAT e PCMSO. Esses documentos devem ser revisados pelos responsáveis da empresa, a fim de que sejam aplicadas as orientações neles contidas.';
+var COND_PARC='CONDIÇÕES DA PARCERIA COMERCIAL: Os valores apresentados nesta proposta contemplam apenas os serviços e/ou unidades especificados nesta proposta comercial. Exames laboratoriais, análises complementares, quantitativas (dosimetrias), exames e análises que NÃO estejam descritos nesta proposta e que possam vir a ser solicitados pelo cliente deverão ser orçados em nova Proposta Comercial.';
+var TEXTOS={
+ anual:{
+  titulo:'Proposta de contrato anual',intro:INTRO,
+  servicos:[SERV_PGR,SERV_PCMSO,SERV_LTCAT,
+   'Emissão de Atestado de Saúde Ocupacional (ASO) admissional, periódico, retorno ao trabalho, mudança de função e demissional, no endereço do CONTRATADO ou em clínica credenciada indicada por ele. Em caso de exames complementares, consultar o ANEXO I;',
+   'Monitoramento e envio dos eventos S-2220 e S-2240 ao sistema do eSocial, em arquivo XML, sempre que necessário, durante a vigência do contrato;',
+   'Mapeamento dos riscos psicossociais - NR-01.'],
+  cronograma:[
+   'ASSINATURA DO CONTRATO: Após o aceite da nossa proposta, o cliente receberá o Contrato de Prestação de Serviços, que deverá ser assinado e devolvido junto com o comprovante de pagamento do sinal (20% do valor total anual). O pagamento do sinal deverá ser feito através do link de pagamento que emitimos. O valor do sinal pago será descontado proporcionalmente em cada parcela.',
+   'CADASTRO DA EMPRESA: O setor técnico enviará uma planilha em Excel, solicitando as informações necessárias para o cadastro da empresa e o início dos serviços.',
+   C_VISTORIA,C_LAUDOS,
+   'ENCAMINHAMENTO PARA ATUALIZAÇÃO DOS ASOs: Os funcionários deverão ser encaminhados para realização dos ASOs sempre que houver admissão, demissão, mudança de função (com alteração do risco), retorno ao trabalho (INSS) e/ou periodicamente. Sem esta etapa, o evento S-2220 poderá ser enviado incompleto. Enviaremos relatório mensal para monitoramento dos periódicos.',
+   'TRANSMISSÃO DOS ARQUIVOS PARA O eSOCIAL: O Contratante deverá emitir Procuração Digital (realizada online pela contabilidade), para que possamos proceder com o envio dos arquivos em XML e/ou dos eventos S-2220 e S-2240 ao eSocial, através do nosso sistema.'],
+  condicoes:[
+   'Os pagamentos das parcelas deverão ser realizados até o dia 05 de cada mês subsequente àquele em que o serviço contratado for devidamente prestado, mediante boleto a ser emitido pelo CONTRATADO e enviado à CONTRATANTE.',
+   'Poderá haver acréscimo de valores sempre que forem realizados serviços à parte, como, por exemplo, exames laboratoriais para emissão do ASO, avaliações quantitativas, cursos, preenchimento de formulários técnicos, laudos extras, projetos etc.',
+   COND_PARC,
+   'O contrato terá prazo de 12 (doze) meses, passando a vigorar a partir da assinatura pelas partes.']
+ },
+ avulso:{
+  titulo:'Proposta de contrato avulso',intro:INTRO,
+  servicos:[SERV_PGR,SERV_PCMSO,SERV_LTCAT,
+   'Emissão de Atestado de Saúde Ocupacional (ASO) periódico, no endereço do CONTRATADO ou em clínica credenciada indicada por ele. Quantidade de periódicos a serem realizados descrita nesta proposta. Em caso de exames complementares, consultar o ANEXO I;',
+   'Envio dos eventos S-2220 e S-2240 ao sistema do eSocial, em até 90 dias após o início do contrato;',
+   'Mapeamento dos riscos psicossociais - NR-01, para elaboração do PGR.'],
+  cronograma:[
+   'ASSINATURA DO CONTRATO: Após o aceite da nossa proposta, o cliente receberá o Contrato de Prestação de Serviços, que deverá ser assinado e devolvido junto com o comprovante de pagamento do sinal (50% do valor total). O pagamento do sinal deverá ser feito através do link de pagamento que emitimos.',
+   'CADASTRO DA EMPRESA: Após a compensação do link de pagamento em nosso sistema, o setor técnico enviará uma planilha em Excel, solicitando as informações necessárias para o cadastro da empresa e o início dos serviços.',
+   C_VISTORIA,C_LAUDOS,
+   'ENCAMINHAMENTO PARA ATUALIZAÇÃO DOS ASOs: Os funcionários com o ASO fora da data de validade deverão ser encaminhados para realização do ASO PERIÓDICO. Sem esta etapa, o evento S-2220 poderá ser enviado incompleto.',
+   'TRANSMISSÃO DOS ARQUIVOS PARA O eSOCIAL: Nesta última etapa, a empresa deverá realizar o pagamento dos 50% restantes dos serviços e nos enviar o comprovante, junto com a Procuração Digital (realizada online pela contabilidade), para que possamos proceder com o envio dos arquivos em XML e/ou dos eventos S-2220 e S-2240 ao eSocial, através do nosso sistema.'],
+  condicoes:[COND_PARC,
+   'A previsão de conclusão da prestação de serviços é de até 30 dias úteis, desde que o Contratante contribua com as etapas necessárias para a completa execução dos serviços.']
+ }
+};
+var EMP={nome:'Dedica Saúde e Segurança do Trabalho',razao:'Dedica Saúde Ltda',cnpj:'27.135.971/0001-03',tel:'(21) 3796-9000',end:'Rua Conde de Bonfim, 460, Loja D, Tijuca, Rio de Janeiro/RJ',site:'dedicasaude.com.br'};
+
+/* ===================== ESTADO (só em memória) ===================== */
+function clone(o){return JSON.parse(JSON.stringify(o))}
+function hoje(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function novo(){return {tipo:'anual',numero:'',data:hoje(),validade:'15',empresa:'',cnpj:'',responsavel:'',contato:'',vidas:'',asos:'',obs:'',consultor:'',ctel:'',cmail:'',
+  ex:{},precos:{},ed:clone(TEXTOS),ov:{anual:{},avulso:{}},emp:clone(EMP),logo:''}}
+var S=novo();
+
+/* ===================== UTILIDADES ===================== */
+var $=function(id){return document.getElementById(id)};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function num(s){s=String(s==null?'':s).trim();if(!s)return NaN;s=s.replace(/[^\d,.\-]/g,'');if(s.indexOf(',')>-1)s=s.replace(/\./g,'').replace(',','.');return parseFloat(s)}
+function brl(n){return 'R$ '+(Number(n)||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function inteiro(s){var n=parseInt(String(s||'').replace(/\D/g,''),10);return isNaN(n)?0:n}
+function ph(v,p){return v&&String(v).trim()?esc(v):'<span class="vazio">'+esc(p)+'</span>'}
+var MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+function dt(s){var p=String(s||'').split('-');return p.length===3?new Date(+p[0],+p[1]-1,+p[2]):null}
+function extenso(d){return d?d.getDate()+' de '+MESES[d.getMonth()]+' de '+d.getFullYear():''}
+function brData(d){return d?String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear():''}
+function linhas(t){return String(t||'').split('\n').map(function(x){return x.trim()}).filter(Boolean)}
+function say(t){$('msg').textContent=t||''}
+
+/* ===================== CÁLCULO ===================== */
+function valorVidaAnual(v){var r=FAIXAS_ANUAL[0][1];FAIXAS_ANUAL.forEach(function(f){if(v>=f[0])r=f[1]});return r}
+function baseAvulso(v){if(v<=0)return 0;if(v<=10)return AVULSO_BASE[v];return AVULSO_BASE[10]+AVULSO_ACIMA*(v-10)}
+function precoDe(x){var p=num(S.precos[x.id]);return isNaN(p)?x.preco:p}
+function itensExtras(v){
+  return EXTRAS.filter(function(x){return S.ex[x.id]!=null}).map(function(x){
+    var p=precoDe(x),q,sub,det;
+    if(x.un==='psico'){q=1;sub=p+(x.adic||0)*Math.max(0,v-10);det=v>10?'Até 10 vidas '+brl(p)+' + '+(v-10)+' vidas × '+brl(x.adic):'Até 10 vidas';}
+    else{q=inteiro(S.ex[x.id])||0;sub=p*q;det=q+' '+UN_TX[x.un]+' × '+brl(p);}
+    return {nome:x.nome,det:det,sub:sub};
+  });
+}
+function calc(){
+  var v=inteiro(S.vidas),ov=S.ov[S.tipo],ex=itensExtras(v),exTot=ex.reduce(function(a,b){return a+b.sub},0),c={v:v,ex:ex,exTot:exTot};
+  var tot=num(ov.tot),pct=num(ov.pct);
+  if(S.tipo==='anual'){
+    var vv=num(ov.vv);c.vv=isNaN(vv)?valorVidaAnual(v):vv;
+    c.mensal=c.vv*v;c.anual=c.mensal*12;
+    if(!isNaN(tot)){c.anual=tot;c.mensal=tot/12}
+    c.pct=isNaN(pct)?20:pct;c.parc=inteiro(ov.parc)||11;
+    c.entrada=c.anual*c.pct/100;c.restante=c.anual-c.entrada;c.vparc=c.restante/c.parc;
+  }else{
+    var b=num(ov.base);c.base=isNaN(b)?baseAvulso(v):b;
+    c.total=c.base+exTot;if(!isNaN(tot))c.total=tot;
+    c.pct=isNaN(pct)?50:pct;c.entrada=c.total*c.pct/100;c.restante=c.total-c.entrada;
+    c.asos=inteiro(S.asos)||v;
+  }
+  return c;
+}
+
+/* ===================== FORMULÁRIO ===================== */
+function montaExtras(){
+  $('extras').innerHTML=EXTRAS.map(function(x){
+    var sub=x.un==='psico'?'Até 10 vidas '+brl(precoDe(x))+'; acima, + '+brl(x.adic)+' por vida':brl(precoDe(x))+(x.un==='un'?'':' por '+(x.un==='vida'?'vida':x.un));
+    return '<label class="ex"><input type="checkbox" data-x="'+x.id+'"><span>'+esc(x.nome)+'<small>'+sub+'</small></span>'
+      +(x.un==='psico'?'<span class="hint" style="text-align:center">auto</span>':'<input type="text" data-q="'+x.id+'" inputmode="numeric" title="Quantidade">')+'</label>';
+  }).join('');
+}
+function syncForm(){
+  document.querySelectorAll('#f [data-k]').forEach(function(el){
+    var k=el.getAttribute('data-k');
+    if(el.type==='radio')el.checked=(S[k]===el.value);else el.value=S[k]||'';
+  });
+  EXTRAS.forEach(function(x){
+    var on=S.ex[x.id]!=null,cb=document.querySelector('[data-x="'+x.id+'"]'),q=document.querySelector('[data-q="'+x.id+'"]');
+    cb.checked=on;if(q){q.disabled=!on;q.value=on?S.ex[x.id]:''}
+  });
+  $('fAsos').style.display=S.tipo==='avulso'?'':'none';
+}
+function padraoQtd(x){var v=inteiro(S.vidas);return x.un==='vida'?String(v||1):'1'}
+$('f').addEventListener('input',ler);$('f').addEventListener('change',ler);
+function ler(e){
+  var t=e.target;
+  if(t.hasAttribute('data-k')){var k=t.getAttribute('data-k');if(t.type==='radio'){if(t.checked)S[k]=t.value;syncForm()}else S[k]=t.value}
+  else if(t.hasAttribute('data-x')){var id=t.getAttribute('data-x');if(t.checked)S.ex[id]=padraoQtd(EXTRAS.filter(function(x){return x.id===id})[0]);else delete S.ex[id];syncForm()}
+  else if(t.hasAttribute('data-q'))S.ex[t.getAttribute('data-q')]=t.value;
+  agenda();
+}
+
+/* ===================== DOCUMENTO ===================== */
+function render(){
+  var c=calc(),T=S.ed[S.tipo],E=S.emp,d=dt(S.data),val=null,h=[];
+  if(d){val=new Date(d);val.setDate(val.getDate()+(inteiro(S.validade)||15))}
+  h.push('<div class="d-hd"><div class="marca">'+(S.logo?'<img src="'+S.logo+'" alt="'+esc(E.nome)+'">':'<b>Dedica</b><span>Saúde e Segurança do Trabalho</span>')+'</div>'
+    +'<div class="d-meta"><div>Proposta comercial nº <b>'+ph(S.numero,'____')+'</b></div><div>Rio de Janeiro, '+esc(extenso(d))+'</div><div>Válida até '+esc(brData(val))+'</div></div></div>');
+  h.push('<h1 class="d-tit">'+esc(T.titulo)+'</h1>');
+  h.push('<table class="tb cli bloco"><tr><td>Empresa</td><td><b>'+ph(S.empresa,'[Nome da empresa]')+'</b></td></tr><tr><td>CNPJ</td><td>'+ph(S.cnpj,'[00.000.000/0000-00]')+'</td></tr>'
+    +(S.responsavel?'<tr><td>A/C</td><td>'+esc(S.responsavel)+'</td></tr>':'')+(S.contato?'<tr><td>Contato</td><td>'+esc(S.contato)+'</td></tr>':'')
+    +'<tr><td>Quantidade de vidas</td><td>'+(c.v||'<span class="vazio">[0]</span>')+'</td></tr></table>');
+  h.push('<div class="d-sec">Escopo dos serviços</div><p>'+esc(T.intro)+'</p><ol>'+T.servicos.map(function(s){return '<li>'+esc(s)+'</li>'}).join('')+'</ol>');
+  if(S.tipo==='avulso')h.push('<p>Quantidade de ASOs periódicos contemplados: <b>'+c.asos+'</b>.</p>');
+
+  h.push('<div class="d-sec">Investimento</div>');
+  if(S.tipo==='anual'){
+    h.push('<table class="tb bloco"><tr><th>Mínimo de vidas</th><th class="r">Valor por vida (colaborador)</th><th class="r">Mensal</th><th class="r">Valor anual (12 meses)</th></tr>'
+      +'<tr><td>'+c.v+'</td><td class="r">'+brl(c.vv)+'</td><td class="r">'+brl(c.mensal)+'</td><td class="r"><b>'+brl(c.anual)+'</b></td></tr></table>'
+      +'<table class="tb bloco" style="margin-top:8px"><tr class="sub"><td>Entrada ('+fmtPct(c.pct)+'), na assinatura do contrato</td><td class="r">'+brl(c.entrada)+'</td></tr>'
+      +'<tr class="tot"><td>Restante em '+c.parc+' parcelas mensais de</td><td class="r">'+brl(c.vparc)+'</td></tr></table>');
+    if(c.ex.length)h.push(tabelaExtras(c,'Serviços adicionais (cobrados à parte do contrato anual)',true));
+  }else{
+    var rows='<tr><th>Serviço</th><th>Detalhe</th><th class="r">Valor</th></tr><tr><td>Pacote SST: PGR, PCMSO, LTCAT, ASOs periódicos, eventos eSocial e riscos psicossociais</td><td>'+c.v+' vidas</td><td class="r">'+brl(c.base)+'</td></tr>';
+    c.ex.forEach(function(x){rows+='<tr><td>'+esc(x.nome)+'</td><td>'+esc(x.det)+'</td><td class="r">'+brl(x.sub)+'</td></tr>'});
+    rows+='<tr class="tot"><td colspan="2">Investimento total</td><td class="r">'+brl(c.total)+'</td></tr>';
+    h.push('<table class="tb bloco">'+rows+'</table><table class="tb bloco" style="margin-top:8px"><tr class="sub"><td>Sinal ('+fmtPct(c.pct)+'), na assinatura do contrato</td><td class="r">'+brl(c.entrada)+'</td></tr><tr><td>Restante ('+fmtPct(100-c.pct)+'), antes da transmissão ao eSocial</td><td class="r">'+brl(c.restante)+'</td></tr></table>');
+  }
+  if(S.obs.trim())h.push('<p style="margin-top:10px"><b>Observações:</b> '+esc(S.obs).replace(/\n/g,'<br>')+'</p>');
+
+  h.push('<div class="d-sec">Cronograma de atendimento</div><ol class="cron">'+T.cronograma.map(function(s){
+    var m=s.replace(/^\d+\)\s*/,'').match(/^([^:]{2,60}):\s*([\s\S]*)$/);return '<li>'+(m?'<b>'+esc(m[1])+':</b> '+esc(m[2]):esc(s))+'</li>'}).join('')+'</ol>');
+  h.push('<div class="d-sec">Condições</div><ul>'+T.condicoes.map(function(s){
+    var m=s.match(/^([A-ZÀ-Ú ]{6,60}):\s*([\s\S]*)$/);return '<li>'+(m?'<b>'+esc(m[1])+':</b> '+esc(m[2]):esc(s))+'</li>'}).join('')+'</ul>');
+
+  var cc=[S.ctel,S.cmail].filter(function(x){return x&&x.trim()}).map(esc).join(' · ');
+  h.push('<div class="ass bloco"><div>Atenciosamente,<div class="ln"><b>'+ph(S.consultor,'[Consultor(a)]')+'</b><br>'+esc(E.nome)+(cc?'<br>'+cc:'')+'</div></div>'
+    +'<div>De acordo,<div class="ln"><b>'+ph(S.empresa,'[Empresa]')+'</b><br>Nome, assinatura e data</div></div></div>');
+  h.push('<div class="d-ft">'+esc(E.razao)+' · CNPJ '+esc(E.cnpj)+'<br>'+esc(E.end)+' · '+esc(E.tel)+' · '+esc(E.site)+'</div>');
+  $('doc').innerHTML=h.join('');
+  resumo(c);
+}
+function fmtPct(p){return String(+p.toFixed(2)).replace('.',',')+'%'}
+function tabelaExtras(c,tit){
+  var r='<table class="tb bloco" style="margin-top:10px"><tr><th>'+esc(tit)+'</th><th>Detalhe</th><th class="r">Valor</th></tr>';
+  c.ex.forEach(function(x){r+='<tr><td>'+esc(x.nome)+'</td><td>'+esc(x.det)+'</td><td class="r">'+brl(x.sub)+'</td></tr>'});
+  return r+'<tr class="sub"><td colspan="2">Total dos serviços adicionais</td><td class="r">'+brl(c.exTot)+'</td></tr></table>';
+}
+function resumo(c){
+  var r;
+  if(S.tipo==='anual')r=[['Valor por vida',brl(c.vv)],['Mensal',brl(c.mensal)],['Anual',brl(c.anual)],['Entrada '+fmtPct(c.pct),brl(c.entrada)],[c.parc+' parcelas de',brl(c.vparc)]].concat(c.ex.length?[['Adicionais (à parte)',brl(c.exTot)]]:[]);
+  else r=[['Pacote SST',brl(c.base)],['Adicionais',brl(c.exTot)],['Total',brl(c.total)],['Sinal '+fmtPct(c.pct),brl(c.entrada)],['Restante',brl(c.restante)]];
+  $('resumo').innerHTML=r.map(function(x){return '<div><span>'+x[0]+'</span><b>'+x[1]+'</b></div>'}).join('');
+}
+var tm=null;function agenda(){clearTimeout(tm);tm=setTimeout(render,80)}
+
+/* ===================== MODAL DE EDIÇÃO ===================== */
+function abrirEdicao(){
+  var T=S.ed[S.tipo],ov=S.ov[S.tipo],an=S.tipo==='anual';
+  $('mSub').textContent='Vale só para esta proposta ('+(an?'contrato anual':'contrato avulso')+'). Ao começar uma nova proposta, tudo volta ao padrão.';
+  $('eTitulo').value=T.titulo;$('eIntro').value=T.intro;
+  $('eServ').value=T.servicos.join('\n');$('eCron').value=T.cronograma.join('\n');$('eCond').value=T.condicoes.join('\n');
+  $('eVv').value=ov.vv||'';$('eBase').value=ov.base||'';$('eTot').value=ov.tot||'';$('ePct').value=ov.pct||'';$('eParc').value=ov.parc||'';
+  $('lVv').style.display=an?'':'none';$('lParc').style.display=an?'':'none';$('lBase').style.display=an?'none':'';
+  $('eVv').placeholder=brl(valorVidaAnual(inteiro(S.vidas)));$('eBase').placeholder=brl(baseAvulso(inteiro(S.vidas)));$('ePct').placeholder=an?'20':'50';$('eParc').placeholder='11';$('eTot').placeholder='Cálculo automático';
+  $('ePrecos').innerHTML=EXTRAS.map(function(x){return '<label class="f">'+esc(x.nome)+'<input type="text" data-p="'+x.id+'" inputmode="decimal" placeholder="'+brl(x.preco)+'" value="'+esc(S.precos[x.id]||'')+'"></label>'}).join('');
+  var E=S.emp;$('eEmpNome').value=E.nome;$('eEmpRazao').value=E.razao;$('eEmpCnpj').value=E.cnpj;$('eEmpTel').value=E.tel;$('eEmpEnd').value=E.end;$('eEmpSite').value=E.site;$('eLogo').value='';
+  $('modal').hidden=false;$('eTitulo').focus();
+}
+function fecharEdicao(){$('modal').hidden=true}
+$('bEditar').addEventListener('click',abrirEdicao);
+$('mCancelar').addEventListener('click',fecharEdicao);
+$('mAplicar').addEventListener('click',function(){
+  var T=S.ed[S.tipo],ov=S.ov[S.tipo];
+  T.titulo=$('eTitulo').value.trim()||TEXTOS[S.tipo].titulo;T.intro=$('eIntro').value.trim();
+  T.servicos=linhas($('eServ').value);T.cronograma=linhas($('eCron').value);T.condicoes=linhas($('eCond').value);
+  ov.vv=$('eVv').value.trim();ov.base=$('eBase').value.trim();ov.tot=$('eTot').value.trim();ov.pct=$('ePct').value.trim();ov.parc=$('eParc').value.trim();
+  document.querySelectorAll('[data-p]').forEach(function(el){var v=el.value.trim();if(v)S.precos[el.getAttribute('data-p')]=v;else delete S.precos[el.getAttribute('data-p')]});
+  S.emp={nome:$('eEmpNome').value.trim(),razao:$('eEmpRazao').value.trim(),cnpj:$('eEmpCnpj').value.trim(),tel:$('eEmpTel').value.trim(),end:$('eEmpEnd').value.trim(),site:$('eEmpSite').value.trim()};
+  var fl=$('eLogo').files&&$('eLogo').files[0];
+  var fim=function(){fecharEdicao();montaExtras();syncForm();render();say('')};
+  if(fl){var rd=new FileReader();rd.onload=function(){if(/^data:image\//.test(rd.result))S.logo=rd.result;fim()};rd.readAsDataURL(fl)}else fim();
+});
+$('mPadrao').addEventListener('click',function(){
+  confirmar('Voltar os textos e valores deste tipo de proposta ao padrão da tabela? As edições feitas serão perdidas.',function(){
+    S.ed[S.tipo]=clone(TEXTOS[S.tipo]);S.ov[S.tipo]={};S.precos={};abrirEdicao();montaExtras();syncForm();render();
+  });
+});
+
+/* ===================== CONFIRMAÇÃO ===================== */
+var confCb=null;
+function confirmar(tx,cb,sim,nao){$('confTx').textContent=tx;$('confSim').textContent=sim||'Confirmar';$('confNao').textContent=nao||'Cancelar';confCb=cb;$('conf').hidden=false;$('confNao').focus()}
+$('confNao').addEventListener('click',function(){$('conf').hidden=true;confCb=null});
+$('confSim').addEventListener('click',function(){$('conf').hidden=true;var f=confCb;confCb=null;if(f)f()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){if(!$('conf').hidden){$('conf').hidden=true;confCb=null}else if(!$('modal').hidden)fecharEdicao()}});
+
+/* ===================== PDF E LIMPEZA ===================== */
+function limpar(){S=novo();montaExtras();syncForm();render();say('');window.scrollTo(0,0)}
+$('bNova').addEventListener('click',function(){confirmar('Apagar todos os dados preenchidos e começar uma nova proposta?',limpar,'Apagar e começar')});
+function nomeArquivo(){
+  var e=(S.empresa||'cliente').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'cliente';
+  return 'Proposta-Dedica-'+(S.tipo==='anual'?'Anual':'Avulso')+'-'+(S.numero?S.numero.replace(/[^A-Za-z0-9]+/g,'')+'-':'')+e;
+}
+$('bPdf').addEventListener('click',function(){
+  if(!S.empresa.trim()){say('Preencha o nome da empresa.');return}
+  if(inteiro(S.vidas)<1){say('Preencha a quantidade de vidas.');return}
+  say('');render();
+  var t=document.title;document.title=nomeArquivo();
+  window.print();
+  document.title=t;
+  setTimeout(function(){confirmar('Proposta gerada? Escolha "Salvar como PDF" na janela de impressão. Quer apagar os dados para a próxima proposta?',limpar,'Apagar dados','Manter')},300);
+});
+
+/* ===================== INÍCIO ===================== */
+montaExtras();syncForm();render();
+})();
+</script>
+</body>
+</html>
